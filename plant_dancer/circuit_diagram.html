@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plant Dancer — Circuit Diagram (WS2812)</title>
+  <style>
+    :root {
+      --bg: #f3eee6;
+      --ink: #1a1f18;
+      --board: #00979d;
+      --wire5v: #c0392b;
+      --wireGnd: #2c3e50;
+      --wireSig: #1f6feb;
+      --wireMot: #8e44ad;
+      --card: #fffdf8;
+      --muted: #5a6358;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    header {
+      padding: 1.25rem 1.5rem 0.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 700; }
+    .sub { color: var(--muted); margin: 0; max-width: 52rem; }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 2rem;
+    }
+    .diagram {
+      background: var(--card);
+      border: 1px solid #d9d0c3;
+      border-radius: 8px;
+      overflow: auto;
+      padding: 0.5rem;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 920px;
+      height: auto;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .chip {
+      display: block;
+      background: var(--card);
+      border: 1px solid #d9d0c3;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.92rem;
+    }
+    .chip strong { display: block; margin-bottom: 0.25rem; }
+    .swatch {
+      display: inline-block;
+      width: 1.1rem;
+      height: 0.35rem;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 0.35rem;
+    }
+    ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.88em;
+      background: #ebe4d8;
+      padding: 0.05rem 0.3rem;
+      border-radius: 3px;
+    }
+    .warn {
+      margin-top: 1rem;
+      border-left: 4px solid #c0392b;
+      background: #fdf0ee;
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Plant Dancer — wiring diagram</h1>
+    <p class="sub">
+      Arduino Uno + KY-040 + WS2812 RGB ring (strobe) + vibration motor via transistor.
+      No potentiometer — click the encoder to switch between strobe Hz and motor strength.
+    </p>
+  </header>
+
+  <div class="wrap">
+    <div class="diagram">
+      <svg viewBox="0 0 1080 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plant dancer circuit with WS2812 ring">
+        <text x="24" y="28" font-family="Segoe UI, sans-serif" font-size="14" fill="#5a6358">
+          Open in a browser while you wire. Install Adafruit NeoPixel library for the sketch.
+        </text>
+
+        <!-- ARDUINO -->
+        <g id="uno">
+          <rect x="380" y="120" width="280" height="400" rx="10" fill="#00979d" stroke="#006d71" stroke-width="2"/>
+          <rect x="395" y="135" width="250" height="48" rx="4" fill="#e8f6f7"/>
+          <text x="520" y="165" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#006d71">Arduino Uno</text>
+
+          <text x="410" y="210" font-family="Consolas, monospace" font-size="13" fill="#fff">5V</text>
+          <circle cx="445" cy="205" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+          <text x="410" y="240" font-family="Consolas, monospace" font-size="13" fill="#fff">GND</text>
+          <circle cx="445" cy="235" r="6" fill="#2c3e50" stroke="#fff" stroke-width="1.5"/>
+
+          <text x="520" y="280" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#d4f3f4">Digital pins</text>
+          <g font-family="Consolas, monospace" font-size="13" fill="#fff">
+            <text x="490" y="315">D2  CLK</text>
+            <circle cx="560" cy="310" r="6" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/>
+            <text x="490" y="345">D3  DT</text>
+            <circle cx="560" cy="340" r="6" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/>
+            <text x="490" y="375">D4  SW</text>
+            <circle cx="560" cy="370" r="6" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/>
+            <text x="490" y="410">D5  motor</text>
+            <circle cx="560" cy="405" r="6" fill="#8e44ad" stroke="#fff" stroke-width="1.5"/>
+            <text x="490" y="445">D8  DIN</text>
+            <circle cx="560" cy="440" r="6" fill="#d35400" stroke="#fff" stroke-width="1.5"/>
+          </g>
+          <text x="520" y="490" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#d4f3f4">WS2812 data on D8</text>
+        </g>
+
+        <!-- ENCODER -->
+        <g id="encoder">
+          <rect x="40" y="160" width="170" height="220" rx="8" fill="#fffdf8" stroke="#1a1f18" stroke-width="2"/>
+          <text x="125" y="190" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">KY-040 encoder</text>
+          <text x="125" y="210" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#5a6358">CLK DT SW + GND</text>
+          <circle cx="125" cy="255" r="28" fill="#dfe3e6" stroke="#1a1f18" stroke-width="2"/>
+          <circle cx="125" cy="255" r="8" fill="#1a1f18"/>
+          <line x1="125" y1="227" x2="125" y2="242" stroke="#1a1f18" stroke-width="3"/>
+          <g font-family="Consolas, monospace" font-size="12">
+            <text x="55" y="320">CLK</text>
+            <circle cx="95" cy="316" r="5" fill="#1f6feb"/>
+            <text x="55" y="342">DT</text>
+            <circle cx="95" cy="338" r="5" fill="#1f6feb"/>
+            <text x="55" y="364">SW</text>
+            <circle cx="95" cy="360" r="5" fill="#1f6feb"/>
+            <text x="120" y="320">+</text>
+            <circle cx="140" cy="316" r="5" fill="#c0392b"/>
+            <text x="120" y="342">GND</text>
+            <circle cx="155" cy="338" r="5" fill="#2c3e50"/>
+          </g>
+        </g>
+
+        <path d="M95 316 H250 V310 H560" fill="none" stroke="#1f6feb" stroke-width="2.5"/>
+        <path d="M95 338 H270 V340 H560" fill="none" stroke="#1f6feb" stroke-width="2.5"/>
+        <path d="M95 360 H290 V370 H560" fill="none" stroke="#1f6feb" stroke-width="2.5"/>
+        <path d="M140 316 H330 V205 H445" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+        <path d="M155 338 H350 V235 H445" fill="none" stroke="#2c3e50" stroke-width="2.5"/>
+
+        <!-- CONTROLS NOTE -->
+        <g id="controls">
+          <rect x="40" y="430" width="300" height="150" rx="8" fill="#fffdf8" stroke="#1a1f18" stroke-width="2"/>
+          <text x="190" y="460" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Controls</text>
+          <text x="60" y="495" font-family="Consolas, monospace" font-size="13">Click  → toggle mode</text>
+          <text x="60" y="520" font-family="Consolas, monospace" font-size="13">Dial   → STROBE Hz</text>
+          <text x="60" y="545" font-family="Consolas, monospace" font-size="13">        or MOTOR PWM</text>
+        </g>
+
+        <!-- WS2812 RING -->
+        <g id="ring">
+          <rect x="740" y="100" width="300" height="220" rx="8" fill="#fffdf8" stroke="#d35400" stroke-width="2"/>
+          <text x="890" y="128" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">WS2812 RGB ring</text>
+          <text x="890" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#5a6358">NeoPixel · set LED_COUNT in sketch</text>
+
+          <!-- ring icon -->
+          <circle cx="820" cy="210" r="40" fill="none" stroke="#1a1f18" stroke-width="3"/>
+          <circle cx="820" cy="210" r="28" fill="none" stroke="#ddd" stroke-width="10"/>
+          <g>
+            <circle cx="820" cy="170" r="5" fill="#e74c3c"/>
+            <circle cx="855" cy="190" r="5" fill="#f1c40f"/>
+            <circle cx="855" cy="230" r="5" fill="#2ecc71"/>
+            <circle cx="820" cy="250" r="5" fill="#3498db"/>
+            <circle cx="785" cy="230" r="5" fill="#9b59b6"/>
+            <circle cx="785" cy="190" r="5" fill="#e67e22"/>
+          </g>
+
+          <rect x="880" y="175" width="50" height="16" fill="none" stroke="#1a1f18" stroke-width="2"/>
+          <text x="905" y="168" text-anchor="middle" font-family="Consolas, monospace" font-size="11">330–470Ω</text>
+          <text x="880" y="215" font-family="Consolas, monospace" font-size="12" fill="#d35400">DI ← R ← D8</text>
+          <text x="880" y="235" font-family="Consolas, monospace" font-size="12" fill="#c0392b">SW → Arduino 5V</text>
+          <text x="880" y="255" font-family="Consolas, monospace" font-size="12" fill="#2c3e50">GND → GND</text>
+          <text x="880" y="280" font-family="Segoe UI, sans-serif" font-size="11" fill="#5a6358">+ 100–1000µF across SW/GND</text>
+        </g>
+
+        <path d="M560 440 H700 V183 H880" fill="none" stroke="#d35400" stroke-width="2.5"/>
+        <path d="M900 235 H1000 V205 H445" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M900 255 H1020 V680 H445 V235" fill="none" stroke="#2c3e50" stroke-width="2" stroke-dasharray="6 4"/>
+
+        <!-- MOTOR -->
+        <g id="motor">
+          <rect x="740" y="350" width="300" height="280" rx="8" fill="#fffdf8" stroke="#1a1f18" stroke-width="2"/>
+          <text x="890" y="378" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Vibration motor drive</text>
+          <text x="890" y="398" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#5a6358">PN2222A / 2N3904 + diode (required)</text>
+
+          <text x="770" y="435" font-family="Consolas, monospace" font-size="12">1kΩ</text>
+          <rect x="765" y="445" width="45" height="16" fill="none" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="750" y1="453" x2="765" y2="453" stroke="#8e44ad" stroke-width="2.5"/>
+          <line x1="810" y1="453" x2="845" y2="453" stroke="#1a1f18" stroke-width="2"/>
+
+          <circle cx="870" cy="480" r="28" fill="none" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="855" y1="460" x2="855" y2="500" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="845" y1="453" x2="855" y2="470" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="855" y1="470" x2="890" y2="455" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="855" y1="490" x2="890" y2="505" stroke="#1a1f18" stroke-width="2"/>
+          <polygon points="882,500 890,505 880,508" fill="#1a1f18"/>
+          <text x="830" y="530" font-family="Consolas, monospace" font-size="11">NPN</text>
+
+          <rect x="910" y="430" width="90" height="50" rx="6" fill="#eee8ff" stroke="#8e44ad" stroke-width="2"/>
+          <text x="955" y="460" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Motor</text>
+
+          <text x="760" y="575" font-family="Consolas, monospace" font-size="12" fill="#8e44ad">D5 → 1k → base</text>
+          <text x="760" y="598" font-family="Consolas, monospace" font-size="12" fill="#c0392b">Motor + → 5V</text>
+          <text x="760" y="621" font-family="Consolas, monospace" font-size="12">Motor − → collector</text>
+        </g>
+
+        <path d="M560 405 H700 V453 H750" fill="none" stroke="#8e44ad" stroke-width="2.5"/>
+      </svg>
+    </div>
+
+    <div class="legend">
+      <div class="chip">
+        <strong>Wire colors</strong>
+        <div><span class="swatch" style="background:#c0392b"></span>5V power</div>
+        <div><span class="swatch" style="background:#2c3e50"></span>GND</div>
+        <div><span class="swatch" style="background:#1f6feb"></span>Encoder signals</div>
+        <div><span class="swatch" style="background:#8e44ad"></span>Motor PWM (D5)</div>
+        <div><span class="swatch" style="background:#d35400"></span>WS2812 DIN (D8)</div>
+      </div>
+      <div class="chip">
+        <strong>Encoder → Uno</strong>
+        <ul>
+          <li><code>CLK</code> → <code>D2</code></li>
+          <li><code>DT</code> → <code>D3</code></li>
+          <li><code>SW</code> → <code>D4</code></li>
+          <li><code>+</code> → <code>5V</code></li>
+          <li><code>GND</code> → <code>GND</code></li>
+        </ul>
+      </div>
+      <div class="chip">
+        <strong>WS2812 ring → Uno</strong>
+        <ul>
+          <li><code>DI</code> ← 330–470Ω ← <code>D8</code></li>
+          <li><code>SW</code> → Uno <code>5V</code> (power)</li>
+          <li><code>GND</code> → <code>GND</code></li>
+          <li>Cap across <code>SW</code>/<code>GND</code></li>
+        </ul>
+      </div>
+      <div class="chip">
+        <strong>Motor (via transistor)</strong>
+        <ul>
+          <li><code>D5</code> → 1kΩ → NPN base</li>
+          <li>Motor + → <code>5V</code></li>
+          <li>Motor − → collector</li>
+          <li>Emitter → <code>GND</code> · diode across motor</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn">
+      Set <code>LED_COUNT</code> in the sketch to match your ring (8 / 12 / 16 / 24).
+      Large rings may need an external 5V supply (share GND with the Uno).
+      Motor still needs a transistor — never drive it from a pin.
+    </div>
+  </div>
+</body>
+</html>

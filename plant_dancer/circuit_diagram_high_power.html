@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plant Dancer — Pancake Motor + WS2812 Ring</title>
+  <style>
+    :root {
+      --bg: #ebe4d8;
+      --ink: #1a1f18;
+      --muted: #5a6358;
+      --card: #fffdf8;
+      --red: #c0392b;
+      --blk: #2c3e50;
+      --blue: #1f6feb;
+      --pur: #8e44ad;
+      --orn: #d35400;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 0.5rem;
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.5rem; }
+    .sub { margin: 0; color: var(--muted); max-width: 50rem; }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 2rem;
+    }
+    .diagram {
+      background: var(--card);
+      border: 1px solid #d0c5b4;
+      border-radius: 8px;
+      overflow: auto;
+      padding: 0.75rem;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 1000px;
+      height: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid #d0c5b4;
+      border-radius: 8px;
+      padding: 0.85rem 0.95rem;
+      font-size: 0.92rem;
+    }
+    .chip strong { display: block; margin-bottom: 0.35rem; }
+    ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.88em;
+      background: #e8e0d2;
+      padding: 0.05rem 0.3rem;
+      border-radius: 3px;
+    }
+    .ok, .note, .warn {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .ok { border-left: 4px solid #1e8449; background: #eef8f0; }
+    .note { border-left: 4px solid #1f6feb; background: #eef4fc; }
+    .warn { border-left: 4px solid #c0392b; background: #fdf0ee; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Plant Dancer — pancake motor + WS2812 ring</h1>
+    <p class="sub">
+      Same sketch and pins as the base build. This variant uses a pancake / coin vibration
+      motor and a WS2812 RGB ring for the strobe (no MOSFET LED driver needed — the ring has its own chips).
+    </p>
+  </header>
+
+  <div class="wrap">
+    <div class="diagram">
+      <svg viewBox="0 0 1120 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pancake motor and WS2812 ring diagram">
+        <text x="24" y="28" font-family="Segoe UI, sans-serif" font-size="13" fill="#5a6358">
+          Same pins: D5 = motor PWM · D8 = WS2812 DIN · KY-040 on D2/D3/D4
+        </text>
+
+        <!-- UNO -->
+        <g>
+          <rect x="40" y="60" width="240" height="360" rx="10" fill="#00979d" stroke="#006d71" stroke-width="2"/>
+          <rect x="55" y="75" width="210" height="44" rx="4" fill="#e8f6f7"/>
+          <text x="160" y="103" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#006d71">Arduino Uno</text>
+          <g font-family="Consolas, monospace" font-size="13" fill="#fff">
+            <text x="60" y="150">5V</text>
+            <circle cx="105" cy="145" r="6" fill="#c0392b"/>
+            <text x="60" y="185">GND</text>
+            <circle cx="105" cy="180" r="6" fill="#2c3e50"/>
+            <text x="60" y="235">D2 CLK · D3 DT · D4 SW</text>
+            <text x="60" y="290">D5 motor PWM</text>
+            <circle cx="200" cy="285" r="6" fill="#8e44ad"/>
+            <text x="60" y="340">D8 WS2812 DIN</text>
+            <circle cx="200" cy="335" r="6" fill="#d35400"/>
+          </g>
+        </g>
+
+        <!-- KY-040 -->
+        <g>
+          <rect x="40" y="450" width="240" height="160" rx="8" fill="#fffdf8" stroke="#1a1f18" stroke-width="2"/>
+          <text x="160" y="485" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">KY-040 (unchanged)</text>
+          <text x="60" y="525" font-family="Consolas, monospace" font-size="12">CLK→D2  DT→D3  SW→D4</text>
+          <text x="60" y="555" font-family="Consolas, monospace" font-size="12">+ → 5V    GND → GND</text>
+          <text x="60" y="585" font-family="Segoe UI, sans-serif" font-size="12" fill="#5a6358">Click toggles STROBE / MOTOR</text>
+        </g>
+
+        <!-- PANCAKE MOTOR -->
+        <g>
+          <rect x="330" y="60" width="360" height="280" rx="8" fill="#fffdf8" stroke="#8e44ad" stroke-width="2"/>
+          <text x="510" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Pancake / coin motor</text>
+          <text x="510" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#5a6358">low-side NPN on D5</text>
+
+          <ellipse cx="420" cy="175" rx="48" ry="48" fill="#ddd6f3" stroke="#8e44ad" stroke-width="2"/>
+          <ellipse cx="420" cy="175" rx="30" ry="30" fill="#fff" stroke="#8e44ad" stroke-width="1.5"/>
+          <ellipse cx="420" cy="175" r="10" fill="#8e44ad"/>
+
+          <circle cx="545" cy="180" r="28" fill="none" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="530" y1="160" x2="530" y2="200" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="510" y1="150" x2="530" y2="175" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="530" y1="175" x2="565" y2="160" stroke="#1a1f18" stroke-width="2"/>
+          <line x1="530" y1="190" x2="565" y2="205" stroke="#1a1f18" stroke-width="2"/>
+          <polygon points="557,200 565,205 555,208" fill="#1a1f18"/>
+          <text x="545" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11">PN2222A</text>
+
+          <rect x="500" y="260" width="50" height="16" fill="none" stroke="#1a1f18" stroke-width="2"/>
+          <text x="525" y="255" text-anchor="middle" font-family="Consolas, monospace" font-size="11">1kΩ</text>
+
+          <g font-family="Consolas, monospace" font-size="12">
+            <text x="350" y="270" fill="#8e44ad">D5 → 1k → Base</text>
+            <text x="350" y="292" fill="#c0392b">Motor + → 5V *</text>
+            <text x="350" y="314">Motor − → Collector · E→GND</text>
+            <text x="350" y="330" font-size="11" fill="#5a6358">+ diode across motor</text>
+          </g>
+        </g>
+        <path d="M200 285 H320 V268 H500" fill="none" stroke="#8e44ad" stroke-width="2.5"/>
+
+        <!-- WS2812 -->
+        <g>
+          <rect x="330" y="370" width="360" height="250" rx="8" fill="#fffdf8" stroke="#d35400" stroke-width="2"/>
+          <text x="510" y="400" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">WS2812 RGB ring (strobe)</text>
+          <text x="510" y="420" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#5a6358">brighter / multi-LED · no MOSFET needed</text>
+
+          <circle cx="420" cy="500" r="45" fill="#1a1f18" stroke="#d35400" stroke-width="3"/>
+          <circle cx="420" cy="500" r="30" fill="#2c3e50"/>
+          <circle cx="420" cy="455" r="4" fill="#e74c3c"/>
+          <circle cx="458" cy="480" r="4" fill="#f1c40f"/>
+          <circle cx="458" cy="520" r="4" fill="#2ecc71"/>
+          <circle cx="420" cy="545" r="4" fill="#3498db"/>
+          <circle cx="382" cy="520" r="4" fill="#9b59b6"/>
+          <circle cx="382" cy="480" r="4" fill="#e67e22"/>
+
+          <rect x="500" y="470" width="55" height="16" fill="none" stroke="#1a1f18" stroke-width="2"/>
+          <text x="527" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="11">330–470Ω</text>
+
+          <g font-family="Consolas, monospace" font-size="12">
+            <text x="490" y="520" fill="#d35400">D8 → R → DI</text>
+            <text x="490" y="545" fill="#c0392b">SW → 5V (power)</text>
+            <text x="490" y="570" fill="#2c3e50">GND → GND</text>
+            <text x="490" y="595" font-size="11" fill="#5a6358">C: 100–1000µF on SW/GND</text>
+          </g>
+        </g>
+        <path d="M200 335 H300 V478 H500" fill="none" stroke="#d35400" stroke-width="2.5"/>
+
+        <!-- PARTS -->
+        <g>
+          <rect x="720" y="60" width="370" height="560" rx="8" fill="#fffdf8" stroke="#1a1f18" stroke-width="2"/>
+          <text x="905" y="95" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">Parts for this variant</text>
+
+          <text x="745" y="130" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#8e44ad">Pancake motor</text>
+          <text x="745" y="155" font-family="Segoe UI, sans-serif" font-size="12">• Coin / pancake ERM motor</text>
+          <text x="745" y="175" font-family="Segoe UI, sans-serif" font-size="12">• PN2222A + 1kΩ + diode</text>
+          <text x="745" y="195" font-family="Segoe UI, sans-serif" font-size="12">• Keep PWM moderate if motor is 3V</text>
+
+          <text x="745" y="235" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#d35400">WS2812 ring</text>
+          <text x="745" y="260" font-family="Segoe UI, sans-serif" font-size="12">• 8 / 12 / 16 / 24 LED ring</text>
+          <text x="745" y="280" font-family="Segoe UI, sans-serif" font-size="12">• 330–470Ω on DIN</text>
+          <text x="745" y="300" font-family="Segoe UI, sans-serif" font-size="12">• 100–1000µF electrolytic</text>
+          <text x="745" y="320" font-family="Segoe UI, sans-serif" font-size="12">• Adafruit NeoPixel library</text>
+          <text x="745" y="340" font-family="Segoe UI, sans-serif" font-size="12">• Set LED_COUNT in sketch</text>
+
+          <text x="745" y="380" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Power tip</text>
+          <text x="745" y="405" font-family="Segoe UI, sans-serif" font-size="12">Rings draw more current than a</text>
+          <text x="745" y="425" font-family="Segoe UI, sans-serif" font-size="12">single LED. Prefer a wall adapter.</text>
+          <text x="745" y="445" font-family="Segoe UI, sans-serif" font-size="12">If using external 5V for the ring,</text>
+          <text x="745" y="465" font-family="Segoe UI, sans-serif" font-size="12">tie GNDs together with the Uno.</text>
+
+          <text x="745" y="505" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">* Coin motor voltage</text>
+          <text x="745" y="530" font-family="Segoe UI, sans-serif" font-size="12">Many are 3V. On 5V, use lower</text>
+          <text x="745" y="550" font-family="Segoe UI, sans-serif" font-size="12">motor PWM or a series resistor.</text>
+          <text x="745" y="580" font-family="Segoe UI, sans-serif" font-size="12">Strobe flashes the whole ring white.</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="grid">
+      <div class="chip">
+        <strong>vs base diagram</strong>
+        <ul>
+          <li>Hollow-cup → pancake / coin motor (same transistor circuit)</li>
+          <li>Single LED → <strong>WS2812 ring</strong></li>
+          <li>No MOSFET for the light — DIN is a logic signal</li>
+        </ul>
+      </div>
+      <div class="chip">
+        <strong>WS2812 hookup (DI / SW / GND)</strong>
+        <ul>
+          <li><code>D8</code> → 330–470Ω → <code>DI</code></li>
+          <li><code>SW</code> → 5V (power)</li>
+          <li><code>GND</code> → GND · cap on SW/GND</li>
+        </ul>
+      </div>
+      <div class="chip">
+        <strong>Pancake motor</strong>
+        <ul>
+          <li>Same as hollow-cup: D5 → 1k → NPN</li>
+          <li>Diode across motor</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ok">
+      <strong>Software:</strong> Same <code>sketch_jul13b.ino</code>. Change <code>LED_COUNT</code> to match your ring.
+    </div>
+    <div class="note">
+      Also see <code>circuit_diagram.html</code>, <code>breadboard_diagram.html</code>, and <code>schematic_from_breadboard.html</code>.
+    </div>
+    <div class="warn">
+      Never power a large WS2812 ring from the Uno 5V pin alone if it browns out — use external 5V and common GND.
+    </div>
+  </div>
+</body>
+</html>
